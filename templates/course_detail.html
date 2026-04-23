@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% load asset_tags %}
+{% block title %}{{ course.title }} | Byte Academy{% endblock %}
+{% block content %}
+<section class="section-shell">
+  <div class="container">
+    <div class="student-panel">
+      <div class="row g-4 align-items-center">
+        <div class="col-lg-4">
+          <div class="gallery-frame" style="height:280px;">
+            {% if course.thumbnail %}
+            <img src="{{ course.thumbnail|asset_url }}" alt="{{ course.title }}">
+            {% else %}
+            <div class="h-100 d-flex align-items-center justify-content-center fw-bold fs-1 text-secondary">{{ course.title|slice:":1" }}</div>
+            {% endif %}
+          </div>
+        </div>
+        <div class="col-lg-8">
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            <span class="pill">{{ course.category.title|default:'General' }}</span>
+            <span class="pill-muted">{{ course.batch.batchname|default:'All Batches' }}</span>
+          </div>
+          <h1 class="mb-3">{{ course.title }}</h1>
+          {% if course.summary %}
+          <p class="lead-copy mb-3">{{ course.summary }}</p>
+          {% endif %}
+          <p class="muted-copy">{{ course.description }}</p>
+          {% if feature_list %}
+          <div class="content-card mt-4">
+            <h4 class="mb-3">What you will get</h4>
+            <div class="card-grid">
+              {% for feature in feature_list %}
+              <div class="metric-card"><p class="mb-0">{{ feature }}</p></div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+          <div class="d-flex flex-wrap gap-3 align-items-center mt-4">
+            <strong class="fs-4">{% if course.price %}{{ course.price|money }}{% else %}Free{% endif %}</strong>
+            {% if student_user %}
+              {% if can_access_student_view %}
+                {% if is_unlocked %}
+              <a class="btn btn-accent" href="{% url 'student:course_detail' course.slug %}">Open Course</a>
+                {% else %}
+              <a class="btn btn-accent" href="{% url 'student:purchase_course' course.slug %}">Purchase Course</a>
+                {% endif %}
+              {% else %}
+              <span class="pill-muted">This course is currently assigned to another batch.</span>
+              {% endif %}
+            {% else %}
+            <a class="btn btn-accent" href="{% url 'login' %}">Login to Purchase</a>
+            <a class="btn btn-outline-dark rounded-pill px-4" href="{% url 'register' %}">Create Account</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

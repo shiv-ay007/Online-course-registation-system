@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% load asset_tags %}
+{% block title %}Gallery | Byte Academy{% endblock %}
+{% block content %}
+<section class="section-shell">
+  <div class="container">
+    <div class="section-title">
+      <p class="eyebrow text-dark mb-2">Gallery</p>
+      <h1>Moments from the academy</h1>
+    </div>
+    <div class="row g-4">
+      {% for item in gal %}
+      <div class="col-md-6 col-lg-4">
+        <div class="content-card h-100">
+          <div class="gallery-frame" style="height:260px;">
+            {% if item.picture %}
+            <img src="{{ item.picture|asset_url }}" alt="{{ item.title }}">
+            {% else %}
+            <div class="h-100 d-flex align-items-center justify-content-center text-secondary">Image pending</div>
+            {% endif %}
+          </div>
+          <h4 class="mt-3 mb-0">{{ item.title }}</h4>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-12">
+        <div class="content-card text-center">
+          <p class="mb-0">Gallery images will appear here after admin upload.</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

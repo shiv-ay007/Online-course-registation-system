@@ -1,0 +1,24 @@
+{% extends 'student_base.html' %}
+{% load asset_tags %}
+{% block title %}Notes | Student Portal{% endblock %}
+{% block page_heading %}Study Notes{% endblock %}
+{% block content %}
+<div class="row g-4">
+  {% for item in notes %}
+  <div class="col-md-6 col-xl-4">
+    <div class="student-panel h-100">
+      <span class="pill mb-3">{{ item.course.title|default:'General Notes' }}</span>
+      <h4>{{ item.title }}</h4>
+      <p class="muted-copy">{{ item.notes_info|default:'Readable notes and downloadable resources.' }}</p>
+      {% if item.notesfile %}
+      <a class="btn btn-accent w-100" href="{{ item.notesfile|asset_url }}" target="_blank">Download Notes</a>
+      {% else %}
+      <span class="pill-muted">File pending</span>
+      {% endif %}
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12"><div class="student-panel text-center"><p class="mb-0">No notes available right now.</p></div></div>
+  {% endfor %}
+</div>
+{% endblock %}

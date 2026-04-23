@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Login | Byte Academy{% endblock %}
+{% block content %}
+<section class="auth-shell">
+  <div class="container">
+    <div class="auth-card">
+      <p class="eyebrow text-dark mb-2">Student login</p>
+      <h2 class="mb-3">Access your dashboard</h2>
+      <p class="muted-copy">Use the password sent to your email during registration. Existing plain passwords are also auto-upgraded securely after login.</p>
+      <form method="post" class="d-grid gap-3 mt-4">
+        {% csrf_token %}
+        <input type="email" class="form-control" name="email" placeholder="Email Address" required>
+        <input type="password" class="form-control" name="passwd" placeholder="Password" required>
+        <button class="btn btn-accent" type="submit">Login</button>
+      </form>
+      <div class="d-flex justify-content-between flex-wrap gap-2 mt-4">
+        <a href="{% url 'forgot_password' %}">Forgot password?</a>
+        <a href="{% url 'register' %}">Create new account</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

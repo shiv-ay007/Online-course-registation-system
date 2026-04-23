@@ -1,0 +1,113 @@
+{% extends 'student_base.html' %}
+{% load asset_tags %}
+{% block title %}Purchase {{ course.title }} | Student Portal{% endblock %}
+{% block page_heading %}Secure Course Checkout{% endblock %}
+{% block content %}
+<div class="student-panel">
+  <div class="row g-4 align-items-center">
+    <div class="col-lg-7">
+      <p class="eyebrow text-dark mb-2">Payment summary</p>
+      <h3>{{ course.title }}</h3>
+      <p class="muted-copy">{{ course.description|truncatechars:180 }}</p>
+      <div class="metric-grid mt-4">
+        <div class="metric-card"><strong>{{ course.price|money }}</strong><p class="mb-0">Course fee</p></div>
+        <div class="metric-card"><strong>{{ mode|upper }}</strong><p class="mb-0">Payment mode</p></div>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="content-card">
+        {% if mode == 'razorpay' %}
+        <p class="muted-copy">Complete the payment using Razorpay checkout.</p>
+        <button id="rzp-button" class="btn btn-accent w-100">Pay with Razorpay</button>
+        <form id="payment-form" method="post" action="{% url 'student:verify_payment' course.slug %}">
+          {% csrf_token %}
+          <input type="hidden" name="razorpay_order_id" value="{{ order_data.id }}">
+          <input type="hidden" name="razorpay_payment_id" id="razorpay_payment_id">
+          <input type="hidden" name="razorpay_signature" id="razorpay_signature">
+        </form>
+        <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+        <script>
+          var options = {
+            key: '{{ razorpay_key_id }}',
+            amount: '{{ order_data.amount }}',
+            currency: '{{ order_data.currency }}',
+            name: 'Byte Academy',
+            description: '{{ course.title }}',
+            order_id: '{{ order_data.id }}',
+            handler: function (response) {
+              document.getElementById('razorpay_payment_id').value = response.razorpay_payment_id;
+              document.getElementById('razorpay_signature').value = response.razorpay_signature;
+              document.getElementById('payment-form').submit();
+            }
+          };
+          var rzp = new Razorpay(options);
+          document.getElementById('rzp-button').onclick = function(e) {
+            rzp.open();
+            e.preventDefault();
+          }
+        </script>
+        {% elif mode == 'paypal' %}
+        <p class="muted-copy">Pay securely in {{ paypal_currency }} using PayPal checkout.</p>
+        <div id="paypal-button-container"></div>
+        <script src="https://www.paypal.com/sdk/js?client-id={{ paypal_client_id }}&currency={{ paypal_currency }}&intent=capture"></script>
+        <script>
+          function getCookie(name) {
+            const value = `; ${document.cookie}`;
+            const parts = value.split(`; ${name}=`);
+            if (parts.length === 2) return parts.pop().split(';').shift();
+            return '';
+          }
+
+          paypal.Buttons({
+            createOrder: function() {
+              return fetch("{% url 'paypal_create_order' course.slug %}", {
+                method: "POST",
+                headers: {
+                  "X-CSRFToken": getCookie("csrftoken")
+                }
+              }).then(function(res) {
+                return res.json();
+              }).then(function(data) {
+                if (data.id) {
+                  return data.id;
+                }
+                throw new Error(data.error || "Unable to create PayPal order.");
+              });
+            },
+            onApprove: function(data) {
+              return fetch("{% url 'paypal_capture_order' course.slug %}", {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/x-www-form-urlencoded",
+                  "X-CSRFToken": getCookie("csrftoken")
+                },
+                body: new URLSearchParams({ order_id: data.orderID })
+              }).then(function(res) {
+                return res.json();
+              }).then(function(data) {
+                if (data.redirect_url) {
+                  window.location.href = data.redirect_url;
+                  return;
+                }
+                throw new Error(data.error || "Payment capture failed.");
+              }).catch(function(error) {
+                alert(error.message);
+              });
+            },
+            onError: function(error) {
+              alert(error.message || "Payment could not be started.");
+            }
+          }).render('#paypal-button-container');
+        </script>
+        {% else %}
+        <p class="muted-copy">Demo mode is enabled. Click below to simulate a successful purchase. For live USD payments, add PayPal credentials in environment settings.</p>
+        <form method="post" action="{% url 'student:verify_payment' course.slug %}">
+          {% csrf_token %}
+          <button class="btn btn-accent w-100" type="submit">Complete Demo Payment</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

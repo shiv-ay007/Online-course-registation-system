@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% load asset_tags %}
+{% block title %}Courses | Byte Academy{% endblock %}
+{% block content %}
+<section class="section-shell">
+  <div class="container">
+    <div class="section-title">
+      <p class="eyebrow text-dark mb-2">Course catalog</p>
+      <h1>Choose the path that matches your goals</h1>
+    </div>
+    <div class="row g-4">
+      {% for course in courses %}
+      <div class="col-md-6 col-xl-4">
+        <div class="course-card h-100">
+          <div class="thumb">
+            {% if course.thumbnail %}
+            <img src="{{ course.thumbnail|asset_url }}" alt="{{ course.title }}">
+            {% else %}
+            <div class="h-100 d-flex align-items-center justify-content-center fw-bold fs-3 text-secondary">{{ course.title|slice:":1" }}</div>
+            {% endif %}
+          </div>
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="pill">{{ course.category.title|default:"General" }}</span>
+            {% if course.price == 0 %}
+            <span class="pill-muted">Unlocked</span>
+            {% elif student_user and course.id in paid_course_ids %}
+            <span class="pill-muted">Unlocked</span>
+            {% else %}
+            <strong>{% if course.price %}{{ course.price|money }}{% else %}Free{% endif %}</strong>
+            {% endif %}
+          </div>
+          <h4>{{ course.title }}</h4>
+          <p class="muted-copy">{{ course.summary|default:course.description|truncatechars:110 }}</p>
+          {% if student_user %}
+            {% if course.id in paid_course_ids or course.price == 0 %}
+            <a href="{% url 'student:course_detail' course.slug %}" class="btn btn-accent w-100">Open Course</a>
+            {% else %}
+            <a href="{% url 'student:purchase_course' course.slug %}" class="btn btn-accent w-100">Purchase Course</a>
+            {% endif %}
+          {% else %}
+          <a href="{% url 'login' %}" class="btn btn-accent w-100">Login to Purchase</a>
+          {% endif %}
+          <a href="{% url 'course_detail' course.slug %}" class="btn btn-outline-dark rounded-pill w-100 mt-2">View Details</a>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-12">
+        <div class="content-card text-center">
+          <h4>No courses found</h4>
+          <p class="muted-copy mb-0">Admin can publish courses from the backend panel and they will show here automatically.</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

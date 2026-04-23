@@ -1,0 +1,27 @@
+{% extends 'student_base.html' %}
+{% load asset_tags %}
+{% block title %}My Learning | Student Portal{% endblock %}
+{% block page_heading %}Purchased Courses{% endblock %}
+{% block content %}
+<div class="row g-4">
+  {% for item in enrollments %}
+  <div class="col-md-6 col-xl-4">
+    <div class="course-card h-100">
+      <div class="thumb">
+        {% if item.course.thumbnail %}
+        <img src="{{ item.course.thumbnail|asset_url }}" alt="{{ item.course.title }}">
+        {% else %}
+        <div class="h-100 d-flex align-items-center justify-content-center fw-bold fs-3 text-secondary">{{ item.course.title|slice:":1" }}</div>
+        {% endif %}
+      </div>
+      <span class="pill mb-2">Purchased on {{ item.purchased_at|date:'d M Y' }}</span>
+      <h4>{{ item.course.title }}</h4>
+      <p class="muted-copy">{{ item.course.summary|default:item.course.description|truncatechars:100 }}</p>
+      <a class="btn btn-accent w-100" href="{% url 'student:course_detail' item.course.slug %}">Continue Course</a>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12"><div class="student-panel text-center"><p class="mb-0">You have not purchased any paid course yet.</p></div></div>
+  {% endfor %}
+</div>
+{% endblock %}

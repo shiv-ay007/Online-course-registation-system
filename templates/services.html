@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Services | Byte Academy{% endblock %}
+{% block content %}
+<section class="section-shell">
+  <div class="container">
+    <div class="section-title">
+      <p class="eyebrow text-dark mb-2">Services</p>
+      <h1>What students get inside Byte Academy</h1>
+    </div>
+    <div class="row g-4">
+      {% for item in services_data %}
+      <div class="col-md-6 col-lg-4">
+        <div class="content-card h-100">
+          <span class="pill mb-3">Service {{ forloop.counter }}</span>
+          <h3>{{ item.title }}</h3>
+          <p class="muted-copy mb-0">{{ item.description }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

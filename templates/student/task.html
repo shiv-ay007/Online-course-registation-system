@@ -1,0 +1,34 @@
+{% extends 'student_base.html' %}
+{% load asset_tags %}
+{% block title %}Tasks | Student Portal{% endblock %}
+{% block page_heading %}Assignments & Tasks{% endblock %}
+{% block content %}
+<div class="row g-4">
+  {% for item in tasks %}
+  <div class="col-md-6">
+    <div class="student-panel h-100">
+      <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+        <div>
+          <span class="pill mb-2">{{ item.course.title|default:'General Task' }}</span>
+          <h4>{{ item.title }}</h4>
+        </div>
+        <span class="pill-muted">Due {{ item.due_date|default:'TBD' }}</span>
+      </div>
+      <p class="muted-copy">{{ item.task_info|default:'Solve and submit this task from your student portal.' }}</p>
+      <div class="d-flex flex-wrap gap-2">
+        {% if item.taskfile %}
+        <a class="btn btn-outline-dark rounded-pill" href="{{ item.taskfile|asset_url }}" target="_blank">View File</a>
+        {% endif %}
+        {% if item.id in submitted_task_ids %}
+        <span class="pill">Submitted</span>
+        {% else %}
+        <a class="btn btn-accent" href="{% url 'student:task_submit' item.id %}">Submit Task</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12"><div class="student-panel text-center"><p class="mb-0">No tasks available right now.</p></div></div>
+  {% endfor %}
+</div>
+{% endblock %}

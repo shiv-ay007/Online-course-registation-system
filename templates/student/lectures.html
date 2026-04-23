@@ -1,0 +1,35 @@
+{% extends 'student_base.html' %}
+{% load asset_tags %}
+{% block title %}Lectures | Student Portal{% endblock %}
+{% block page_heading %}Video Lectures{% endblock %}
+{% block content %}
+<div class="row g-4">
+  {% for item in lectures %}
+  <div class="col-lg-6">
+    <div class="student-panel h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h4 class="mb-1">{{ item.title }}</h4>
+          <p class="muted-copy mb-0">{{ item.course.title|default:item.category.title|default:'General Lecture' }}</p>
+        </div>
+        <span class="pill-muted">{{ item.posted_date|default:'Recently added' }}</span>
+      </div>
+      <div class="video-frame mb-3">
+        {% if item.vlink %}
+        <iframe src="{{ item.vlink|youtube_embed }}" allowfullscreen></iframe>
+        {% elif item.video_file %}
+        <video controls>
+          <source src="{{ item.video_file|asset_url }}">
+        </video>
+        {% else %}
+        <div class="h-100 d-flex align-items-center justify-content-center text-white">Video not attached yet</div>
+        {% endif %}
+      </div>
+      <p class="mb-0 text-secondary">{{ item.video_info|default:'Watch the lecture and continue your practice.' }}</p>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12"><div class="student-panel text-center"><p class="mb-0">No lectures are available yet.</p></div></div>
+  {% endfor %}
+</div>
+{% endblock %}

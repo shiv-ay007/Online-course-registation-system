@@ -1,0 +1,112 @@
+{% extends 'student_base.html' %}
+{% load asset_tags %}
+{% block title %}Dashboard | Student Portal{% endblock %}
+{% block page_heading %}Student Dashboard{% endblock %}
+{% block content %}
+<div class="dashboard-hero mb-4">
+  <div class="dashboard-hero__content">
+    <p class="eyebrow mb-2">Welcome message</p>
+    <h2>Welcome back, {{ student_user.name|default:'Student' }}</h2>
+    <p class="dashboard-hero__copy">Track your lectures, notes, assignments and purchased courses from one clean dashboard.</p>
+  </div>
+  <div class="dashboard-hero__badge">
+    <span>{{ lecture_total }}</span>
+    <small>Resources live for you</small>
+  </div>
+</div>
+
+<div class="metric-grid mb-4">
+  <div class="metric-card"><span class="pill mb-2">Courses</span><strong>{{ course_total }}</strong><p class="mb-0">Visible courses in your portal</p></div>
+  <div class="metric-card"><span class="pill mb-2">Purchased</span><strong>{{ paid_total }}</strong><p class="mb-0">Unlocked learning paths</p></div>
+  <div class="metric-card"><span class="pill mb-2">Lectures</span><strong>{{ lecture_total }}</strong><p class="mb-0">Video resources available</p></div>
+  <div class="metric-card"><span class="pill mb-2">Tasks</span><strong>{{ task_total }}</strong><p class="mb-0">Assignments ready to submit</p></div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-xl-4">
+    <div class="student-panel streak-panel h-100">
+      <p class="eyebrow text-dark mb-2">Learning Streak</p>
+      <div class="d-flex align-items-end justify-content-between gap-3">
+        <div>
+          <h3 class="streak-count mb-1">{{ learning_streak.days }} Day{% if learning_streak.days != 1 %}s{% endif %}</h3>
+          <p class="muted-copy mb-2">Your current consistency score is marked as <strong>{{ learning_streak.label }}</strong>.</p>
+          <small class="text-secondary">Last activity: {{ learning_streak.last_activity }}</small>
+        </div>
+        <div class="streak-pulse">
+          <span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-8">
+    <div class="student-panel recommendation-panel recommendation-panel--{{ next_step.tone }} h-100">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div>
+          <p class="eyebrow text-dark mb-2">{{ next_step.eyebrow }}</p>
+          <h3 class="mb-2">{{ next_step.title }}</h3>
+          <p class="muted-copy mb-2">{{ next_step.description }}</p>
+          <span class="pill-muted">{{ next_step.meta }}</span>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{{ next_step.cta_url }}" class="btn btn-accent">{{ next_step.cta_label }}</a>
+          <a href="{{ next_step.secondary_url }}" class="btn btn-outline-dark rounded-pill">{{ next_step.secondary_label }}</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-xl-7">
+    <div class="student-panel">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <p class="eyebrow text-dark mb-2">Recent courses</p>
+          <h3 class="mb-0">Continue learning</h3>
+        </div>
+        <a href="{% url 'student:courses' %}" class="btn btn-outline-dark rounded-pill">View all</a>
+      </div>
+      <div class="row g-3">
+        {% for course in recent_courses %}
+        <div class="col-md-6">
+          <div class="course-card h-100">
+            <div class="thumb">
+              {% if course.thumbnail %}
+              <img src="{{ course.thumbnail|asset_url }}" alt="{{ course.title }}">
+              {% else %}
+              <div class="h-100 d-flex align-items-center justify-content-center fw-bold fs-3 text-secondary">{{ course.title|slice:":1" }}</div>
+              {% endif %}
+            </div>
+            <h4>{{ course.title }}</h4>
+            <p class="muted-copy">{{ course.summary|default:course.description|truncatechars:100 }}</p>
+            <a class="btn btn-accent w-100" href="{% url 'student:course_detail' course.slug %}">Open course</a>
+          </div>
+        </div>
+        {% empty %}
+        <div class="col-12"><p class="mb-0 text-secondary">Courses will appear here after admin upload.</p></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-5">
+    <div class="student-panel h-100">
+      <p class="eyebrow text-dark mb-2">Upcoming work</p>
+      <h3 class="mb-3">Latest assignments</h3>
+      {% for item in recent_tasks %}
+      <div class="list-card">
+        <div class="d-flex justify-content-between align-items-start gap-3">
+          <div>
+            <h5 class="mb-1">{{ item.title }}</h5>
+            <p class="muted-copy mb-1">{{ item.course.title|default:'General Task' }}</p>
+            <small class="text-secondary">Due: {{ item.due_date|default:'Not specified' }}</small>
+          </div>
+          <a class="btn btn-sm btn-outline-dark rounded-pill" href="{% url 'student:task_submit' item.id %}">Submit</a>
+        </div>
+      </div>
+      {% empty %}
+      <p class="mb-0 text-secondary">No assignments are available right now.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

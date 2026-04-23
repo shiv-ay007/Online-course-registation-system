@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}About | Byte Academy{% endblock %}
+{% block content %}
+<section class="section-shell">
+  <div class="container">
+    <div class="hero-card">
+      <div class="row g-4 align-items-center">
+        <div class="col-lg-7">
+          <p class="eyebrow">About us</p>
+          <h1>We help students turn curiosity into career-ready skills.</h1>
+          <p class="lead-copy">Byte Academy is built for students who want a guided path in coding, web development and practical project work. The platform now combines modern UI with dynamic academic delivery.</p>
+        </div>
+        <div class="col-lg-5">
+          <div class="card-grid">
+            {% for item in batches|slice:":4" %}
+            <div class="metric-card">
+              <strong>{{ item.student_total }}</strong>
+              <p class="mb-0">{{ item.batchname }} learners</p>
+            </div>
+            {% empty %}
+            <div class="metric-card">
+              <strong>24/7</strong>
+              <p class="mb-0">Supportive digital learning ecosystem</p>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'student_base.html' %}
+{% block title %}Categories | Student Portal{% endblock %}
+{% block page_heading %}Course Categories{% endblock %}
+{% block content %}
+<div class="card-grid">
+  {% for item in categories %}
+  <div class="content-card">
+    <span class="pill mb-3">{{ item.batch_name.batchname }}</span>
+    <h4>{{ item.title }}</h4>
+    <p class="muted-copy mb-0">{{ item.description|default:'Admin can use categories to organize lectures and courses batch-wise.' }}</p>
+  </div>
+  {% empty %}
+  <div class="student-panel"><p class="mb-0">No categories available for your batch.</p></div>
+  {% endfor %}
+</div>
+{% endblock %}

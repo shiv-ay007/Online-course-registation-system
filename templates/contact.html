@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Contact | Byte Academy{% endblock %}
+{% block content %}
+<section class="auth-shell">
+  <div class="container">
+    <div class="auth-card">
+      <p class="eyebrow text-dark mb-2">Contact us</p>
+      <h2 class="mb-3">Need guidance before joining?</h2>
+      <p class="muted-copy">Send your details and our team will connect with course suggestions, fees and next steps.</p>
+      <form method="post" class="d-grid gap-3 mt-4">
+        {% csrf_token %}
+        <input type="text" class="form-control" name="name" placeholder="Your Name" required>
+        <input type="email" class="form-control" name="email" placeholder="Email Address" required>
+        <input type="text" class="form-control" name="mob" placeholder="Mobile Number" required>
+        <textarea class="form-control" name="msg" placeholder="Tell us what you want help with" required></textarea>
+        <button class="btn btn-accent" type="submit">Send Inquiry</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

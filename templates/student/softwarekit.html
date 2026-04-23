@@ -1,0 +1,30 @@
+{% extends 'student_base.html' %}
+{% load asset_tags %}
+{% block title %}Software Kits | Student Portal{% endblock %}
+{% block page_heading %}Software Download Kits{% endblock %}
+{% block content %}
+<div class="row g-4">
+  {% for item in softwarekits %}
+  <div class="col-md-6 col-xl-4">
+    <div class="course-card h-100">
+      <div class="thumb">
+        {% if item.thumbnail %}
+        <img src="{{ item.thumbnail|asset_url }}" alt="{{ item.title }}">
+        {% else %}
+        <div class="h-100 d-flex align-items-center justify-content-center fw-bold fs-3 text-secondary">{{ item.title|slice:":1" }}</div>
+        {% endif %}
+      </div>
+      <h4>{{ item.title }}</h4>
+      <p class="muted-copy">{{ item.software_info|truncatechars:120 }}</p>
+      {% if item.download_link %}
+      <a class="btn btn-accent w-100" href="{{ item.download_link }}" target="_blank">Download Kit</a>
+      {% else %}
+      <span class="pill-muted">Link pending</span>
+      {% endif %}
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12"><div class="student-panel text-center"><p class="mb-0">No software kits uploaded yet.</p></div></div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'student_base.html' %}
+{% load asset_tags %}
+{% block title %}Profile | Student Portal{% endblock %}
+{% block page_heading %}Student Profile{% endblock %}
+{% block content %}
+<div class="student-panel">
+  <form method="post" enctype="multipart/form-data" class="row g-4 align-items-start">
+    {% csrf_token %}
+    <div class="col-lg-4 text-center">
+      <div class="avatar-orb mx-auto mb-3">
+        {% if student_user.picture %}
+        <img src="{{ student_user.picture|asset_url }}" alt="{{ student_user.name }}">
+        {% else %}
+        <span>{{ student_user.name|default:'S'|slice:':1'|upper }}</span>
+        {% endif %}
+      </div>
+      <input type="file" class="form-control" name="picture" accept="image/*">
+    </div>
+    <div class="col-lg-8">
+      <div class="row g-3">
+        <div class="col-md-6"><input type="text" class="form-control" name="name" value="{{ student_user.name }}" placeholder="Name"></div>
+        <div class="col-md-6"><input type="text" class="form-control" value="{{ student_user.email }}" disabled></div>
+        <div class="col-md-6"><input type="text" class="form-control" name="mobile" value="{{ student_user.mobile }}" placeholder="Mobile"></div>
+        <div class="col-md-6"><input type="text" class="form-control" value="{{ student_user.batch.batchname|default:'General Batch' }}" disabled></div>
+        <div class="col-12"><textarea class="form-control" name="address" placeholder="Address">{{ student_user.address }}</textarea></div>
+        <div class="col-12"><button class="btn btn-accent" type="submit">Update Profile</button></div>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

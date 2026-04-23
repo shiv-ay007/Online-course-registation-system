@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Verify OTP | Byte Academy{% endblock %}
+{% block content %}
+<section class="auth-shell">
+  <div class="container">
+    <div class="auth-card">
+      <p class="eyebrow text-dark mb-2">OTP verification</p>
+      <h2 class="mb-3">Enter the OTP sent to {{ reset_email }}</h2>
+      <form method="post" class="d-grid gap-3 mt-4">
+        {% csrf_token %}
+        <input type="text" maxlength="6" class="form-control" name="otp" placeholder="6-digit OTP" required>
+        <button class="btn btn-accent" type="submit">Verify OTP</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

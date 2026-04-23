@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Register | Byte Academy{% endblock %}
+{% block content %}
+<section class="auth-shell">
+  <div class="container">
+    <div class="auth-card">
+      <p class="eyebrow text-dark mb-2">Registration</p>
+      <h2 class="mb-3">Create your student account</h2>
+      <p class="muted-copy">After registration, a generated password is sent to your email so you can login securely.</p>
+      <div class="d-flex justify-content-between flex-wrap gap-2 mt-3 mb-2">
+        <a href="{% url 'login' %}">Already registered? Login</a>
+        <a href="{% url 'forgot_password' %}">Forgot password?</a>
+      </div>
+      <form method="post" enctype="multipart/form-data" class="d-grid gap-3 mt-4">
+        {% csrf_token %}
+        <input type="text" class="form-control" name="name" placeholder="Full Name" required>
+        <input type="email" class="form-control" name="email" placeholder="Email Address" required>
+        <input type="text" class="form-control" name="mob" placeholder="Mobile Number" required>
+        <select class="form-select" name="batch">
+          <option value="">Select Batch</option>
+          {% for item in batches %}
+          <option value="{{ item.id }}">{{ item.batchname }}</option>
+          {% endfor %}
+        </select>
+        <textarea class="form-control" name="address" placeholder="Address"></textarea>
+        <input type="file" class="form-control" name="fu" accept="image/*">
+        <button class="btn btn-accent" type="submit">Register Now</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

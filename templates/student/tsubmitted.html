@@ -1,0 +1,22 @@
+{% extends 'student_base.html' %}
+{% block title %}Submit Task | Student Portal{% endblock %}
+{% block page_heading %}Submit Assignment{% endblock %}
+{% block content %}
+<div class="student-panel">
+  <div class="row g-4 align-items-start">
+    <div class="col-lg-5">
+      <span class="pill mb-3">{{ task_item.course.title|default:'General Task' }}</span>
+      <h3>{{ task_item.title }}</h3>
+      <p class="muted-copy">{{ task_item.task_info|default:'Upload your completed assignment file below.' }}</p>
+      <p class="mb-0 text-secondary">Due date: {{ task_item.due_date|default:'Not specified' }}</p>
+    </div>
+    <div class="col-lg-7">
+      <form method="post" enctype="multipart/form-data" class="d-grid gap-3">
+        {% csrf_token %}
+        <input type="file" class="form-control" name="FU" required>
+        <button class="btn btn-accent" type="submit">Upload Submission</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% load asset_tags %}
+{% block title %}Byte Academy | Home{% endblock %}
+{% block content %}
+<section class="hero-section home-hero-section">
+  <div class="container">
+    <div class="hero-card">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+          <p class="eyebrow">Future-ready learning</p>
+          <h1 class="display-5 fw-bold mb-3">Learn coding, build projects, and grow with a portal designed for real students.</h1>
+          <p class="lead-copy mb-4">Byte Academy now supports dynamic course uploads, secure student login, notes, tasks, video lectures, password reset via OTP and a streamlined purchase journey.</p>
+          <div class="d-flex flex-wrap gap-3">
+            <a href="{% url 'register' %}" class="btn btn-accent">Start Learning</a>
+            <a href="{% url 'courses' %}" class="btn btn-outline-light rounded-pill px-4">Explore Courses</a>
+          </div>
+          <div class="stat-strip">
+            <div class="stat-box"><strong>{{ course_count }}</strong><span>Active Courses</span></div>
+            <div class="stat-box"><strong>{{ student_count }}</strong><span>Learners</span></div>
+            <div class="stat-box"><strong>{{ category_count }}</strong><span>Categories</span></div>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="content-card">
+            <p class="eyebrow text-dark mb-2">Quick contact</p>
+            <h3 class="mb-3">Tell us what you want to learn</h3>
+            <form method="post" class="d-grid gap-3">
+              {% csrf_token %}
+              <input type="text" class="form-control" name="name" placeholder="Your Name" required>
+              <input type="email" class="form-control" name="email" placeholder="Email Address" required>
+              <input type="text" class="form-control" name="mob" placeholder="Mobile Number" required>
+              <textarea class="form-control" name="msg" placeholder="What course or help do you need?" required></textarea>
+              <button type="submit" class="btn btn-accent">Send Message</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-shell home-info-section">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="content-card h-100">
+          <p class="eyebrow text-dark mb-2">Why Byte Academy</p>
+          <h3>Everything in one learning workflow</h3>
+          <p class="muted-copy">From registration to class content, tasks, submissions, OTP reset and payment unlocks, every student journey now stays connected.</p>
+        </div>
+      </div>
+      <div class="col-lg-8">
+        <div class="card-grid">
+          <div class="metric-card"><strong>01</strong><p class="mb-0">Dynamic admin uploads for courses, lectures, notes and tasks.</p></div>
+          <div class="metric-card"><strong>02</strong><p class="mb-0">Email-based registration with generated password delivery.</p></div>
+          <div class="metric-card"><strong>03</strong><p class="mb-0">Student dashboard with purchased courses and progress resources.</p></div>
+          <div class="metric-card"><strong>04</strong><p class="mb-0">OTP password reset and payment gateway-ready checkout flow.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-shell">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 section-title">
+      <div>
+        <p class="eyebrow text-dark mb-2">Featured Courses</p>
+        <h2>Popular learning paths</h2>
+      </div>
+      <a href="{% url 'courses' %}" class="btn btn-outline-dark rounded-pill px-4">View all</a>
+    </div>
+    <div class="row g-4">
+      {% for course in featured_courses %}
+      <div class="col-md-6 col-xl-4">
+        <div class="course-card h-100">
+          <div class="thumb">
+            {% if course.thumbnail %}
+            <img src="{{ course.thumbnail|asset_url }}" alt="{{ course.title }}">
+            {% else %}
+            <div class="h-100 d-flex align-items-center justify-content-center fw-bold fs-3 text-secondary">{{ course.title|slice:":1" }}</div>
+            {% endif %}
+          </div>
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="pill">{{ course.category.title|default:"Trending" }}</span>
+            {% if course.price == 0 %}
+            <span class="pill-muted">Unlocked</span>
+            {% elif student_user and course.id in paid_course_ids %}
+            <span class="pill-muted">Unlocked</span>
+            {% else %}
+            <strong>{% if course.price %}{{ course.price|money }}{% else %}Free{% endif %}</strong>
+            {% endif %}
+          </div>
+          <h4>{{ course.title }}</h4>
+          <p class="muted-copy">{{ course.summary|default:course.description|truncatechars:120 }}</p>
+          {% if student_user %}
+            {% if course.id in paid_course_ids or course.price == 0 %}
+            <a href="{% url 'student:course_detail' course.slug %}" class="btn btn-accent w-100">Open Course</a>
+            {% else %}
+            <a href="{% url 'student:purchase_course' course.slug %}" class="btn btn-accent w-100">Purchase Course</a>
+            {% endif %}
+          {% else %}
+          <a href="{% url 'login' %}" class="btn btn-accent w-100">Login to Purchase</a>
+          {% endif %}
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-12">
+        <div class="content-card text-center">
+          <h4>No courses uploaded yet</h4>
+          <p class="muted-copy mb-0">Admin can add courses from the upload panel and they will appear here automatically.</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

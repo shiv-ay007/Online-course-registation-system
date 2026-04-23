@@ -1,0 +1,60 @@
+{% extends 'student_base.html' %}
+{% load asset_tags %}
+{% block title %}{{ course.title }} | Student Portal{% endblock %}
+{% block page_heading %}{{ course.title }}{% endblock %}
+{% block content %}
+<div class="student-panel mb-4">
+  <div class="row g-4 align-items-center">
+    <div class="col-lg-4">
+      <div class="gallery-frame" style="height:280px;">
+        {% if course.thumbnail %}
+        <img src="{{ course.thumbnail|asset_url }}" alt="{{ course.title }}">
+        {% else %}
+        <div class="h-100 d-flex align-items-center justify-content-center fw-bold fs-1 text-secondary">{{ course.title|slice:":1" }}</div>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-lg-8">
+      <div class="d-flex flex-wrap gap-2 mb-3">
+        <span class="pill">{{ course.category.title|default:'General' }}</span>
+        <span class="pill-muted">{{ course.batch.batchname|default:'All Batches' }}</span>
+      </div>
+      <p class="muted-copy">{{ course.description }}</p>
+      <div class="d-flex flex-wrap gap-3 align-items-center">
+        <strong class="fs-4">{% if course.price %}{{ course.price|money }}{% else %}Free{% endif %}</strong>
+        {% if is_unlocked %}
+        <span class="pill">Unlocked</span>
+        <a class="btn btn-outline-dark rounded-pill px-4" href="{% url 'student:lectures' %}?course={{ course.slug }}">Start Learning</a>
+        {% else %}
+        <a class="btn btn-accent" href="{% url 'student:purchase_course' course.slug %}">Purchase Course</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4"><div class="student-panel h-100"><h4>Lectures</h4><p class="text-secondary">{{ lectures|length }} items</p></div></div>
+  <div class="col-lg-4"><div class="student-panel h-100"><h4>Notes</h4><p class="text-secondary">{{ notes|length }} items</p></div></div>
+  <div class="col-lg-4"><div class="student-panel h-100"><h4>Tasks</h4><p class="text-secondary">{{ tasks|length }} items</p></div></div>
+</div>
+
+<div class="student-panel mt-4">
+  <h3 class="mb-3">Course Resources</h3>
+  {% if is_unlocked %}
+  <div class="card-grid">
+    {% for item in lectures %}
+    <div class="list-card"><h5>{{ item.title }}</h5><p class="muted-copy mb-0">{{ item.video_info|default:'Recorded lecture available.'|truncatechars:90 }}</p></div>
+    {% empty %}
+    <p class="mb-0 text-secondary">No lecture uploaded yet.</p>
+    {% endfor %}
+  </div>
+  <div class="mt-4">
+    <a class="btn btn-accent" href="{% url 'student:lectures' %}?course={{ course.slug }}">Open Course Lectures</a>
+    <a class="btn btn-outline-dark rounded-pill ms-2" href="{% url 'student:my_learning' %}">Go to My Learning</a>
+  </div>
+  {% else %}
+  <p class="mb-0 text-secondary">Preview unlocked. Purchase this course to access full lectures, notes and tasks.</p>
+  {% endif %}
+</div>
+{% endblock %}

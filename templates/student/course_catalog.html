@@ -1,0 +1,52 @@
+{% extends 'student_base.html' %}
+{% load asset_tags %}
+{% block title %}Courses | Student Portal{% endblock %}
+{% block page_heading %}Course Catalog{% endblock %}
+{% block content %}
+<div class="student-panel mb-4">
+  <form method="get" class="row g-3 align-items-end">
+    <div class="col-md-5">
+      <label class="form-label">Filter by category</label>
+      <select class="form-select" name="category">
+        <option value="">All categories</option>
+        {% for item in categories %}
+        <option value="{{ item.id }}" {% if selected_category == item.id|stringformat:'s' %}selected{% endif %}>{{ item.title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3"><button class="btn btn-accent w-100" type="submit">Apply Filter</button></div>
+  </form>
+</div>
+<div class="row g-4">
+  {% for course in courses %}
+  <div class="col-md-6 col-xl-4">
+    <div class="course-card h-100">
+      <div class="thumb">
+        {% if course.thumbnail %}
+        <img src="{{ course.thumbnail|asset_url }}" alt="{{ course.title }}">
+        {% else %}
+        <div class="h-100 d-flex align-items-center justify-content-center fw-bold fs-3 text-secondary">{{ course.title|slice:":1" }}</div>
+        {% endif %}
+      </div>
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="pill">{{ course.category.title|default:'General' }}</span>
+        {% if course.id in paid_course_ids or course.price == 0 %}
+        <span class="pill-muted">Unlocked</span>
+        {% else %}
+        <span class="pill-muted">{{ course.price|money }}</span>
+        {% endif %}
+      </div>
+      <h4>{{ course.title }}</h4>
+      <p class="muted-copy">{{ course.summary|default:course.description|truncatechars:120 }}</p>
+      {% if course.id in paid_course_ids or course.price == 0 %}
+      <a class="btn btn-accent w-100" href="{% url 'student:course_detail' course.slug %}">Open Course</a>
+      {% else %}
+      <a class="btn btn-accent w-100" href="{% url 'student:purchase_course' course.slug %}">Purchase Course</a>
+      {% endif %}
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12"><div class="student-panel text-center"><p class="mb-0">No courses available.</p></div></div>
+  {% endfor %}
+</div>
+{% endblock %}
